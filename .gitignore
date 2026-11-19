@@ -1,0 +1,19 @@
+# 工具链二进制与平台包（体积大，用 tools/install-toolchain.sh 复原）
+toolchain/
+
+# 构建中间产物
+**/build/
+build-variant/
+
+# 签名密钥与签名附属文件（绝不入库）
+*.keystore
+*.jks
+*.idsig
+*.apk.idsig
+
+# 本地备份
+*.bak_*
+*.tgz
+
+# 打包产物
+*.apk

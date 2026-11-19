@@ -1,0 +1,6 @@
+id=aegiscore-native
+name=AegisCore Native（探测版）
+version=v0.7-probe
+versionCode=7
+author=DSH
+description=只读探测：列出 system_server 里音频策略库导出的符号。装完默认【已禁用】，要在 KSU/LSPosed 里点启用再重启才加载；日常开关点模块页「执行」即可，不用重启。不 hook、不改参数、不改系统分区。

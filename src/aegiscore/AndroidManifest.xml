@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    android:versionCode="7901"
+    android:versionName="7.9.1"
+    android:compileSdkVersion="30"
+    android:compileSdkVersionCodename="11"
+    package="com.dsh.aegiscore"
+    platformBuildVersionCode="30"
+    platformBuildVersionName="11">
+    <uses-sdk
+        android:minSdkVersion="26"
+        android:targetSdkVersion="34"/>
+    <queries>
+        <package android:name="com.tencent.mm"/>
+        <package android:name="com.tencent.mobileqq"/>
+        <package android:name="com.tencent.tim"/>
+        <package android:name="com.ss.android.ugc.aweme"/>
+        <package android:name="com.ss.android.ugc.aweme.lite"/>
+        <package android:name="com.smile.gifmaker"/>
+        <package android:name="com.kuaishou.nebula"/>
+    </queries>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
+    <application
+        android:usesCleartextTraffic="true"
+        android:label="AegisCore"
+        android:icon="@mipmap/ic_launcher"
+        android:name="com.dsh.aegiscore.HdApp"
+        android:hasCode="true"
+        android:requestLegacyExternalStorage="true">
+        <activity
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:label="AegisCore"
+            android:name="com.dsh.aegiscore.SelfTestActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
+            </intent-filter>
+        </activity>
+        <service
+            android:label="通话高清"
+            android:icon="@drawable/ic_tile"
+            android:name="com.dsh.aegiscore.AegisTile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
+        <provider
+            android:name="com.dsh.aegiscore.LogSinkProvider"
+            android:exported="true"
+            android:authorities="com.dsh.aegiscore.logsink"/>
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true"/>
+        <meta-data
+            android:name="xposeddescription"
+            android:value="拦下微信/QQ/抖音/快手的通话音频切换，媒体留在蓝牙高清（系统层为主，App 层辅助）"/>
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope"/>
+        <meta-data
+            android:name="xposedscopeenable"
+            android:value="true"/>
+        <meta-data
+            android:name="xposedminversion"
+            android:value="93"/>
+    </application>
+</manifest>
