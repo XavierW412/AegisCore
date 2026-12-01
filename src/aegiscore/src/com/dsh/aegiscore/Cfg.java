@@ -20,9 +20,14 @@ public final class Cfg {
     private static volatile boolean sSrcAlt;
     static final String[][] KEYS = {new String[]{"game_mode", "1", "游戏开麦模式：下面几项全部打开"}, new String[]{"block_sco", "1", "拦截 App 主动切蓝牙通话(SCO/HFP)"}, new String[]{"block_comm_device", "1", "拦截 setCommunicationDevice(蓝牙耳机)"}, new String[]{"hide_sco_devices", "1", "枚举音频设备时藏掉蓝牙通话设备"}, new String[]{"force_mic", "1", "录音钉到机身麦克风(音源改 MIC)"}, new String[]{"voice_to_media", "1", "播放的通话音轨改成媒体用途(留 A2DP)"}, new String[]{"keep_mode_normal", "1", "连 setMode(IN_COMMUNICATION) 也改掉"}, new String[]{"only_a2dp", "1", "只在连着蓝牙耳机(A2DP)时才动手"}, new String[]{"sco_all", "1", "连系统内部(uid 1000)发起的 SCO 也拦：对付走 native 的 App"}, new String[]{"src_target", "1", "录音音源改成哪个：1=麦克风 6=语音识别 7=语音通信"}, new String[]{"log_file", "1", "日志写 /sdcard/Download/AegisCore/aegiscore.log"}, new String[]{"verbose", "1", "详细日志（每次调用都记）"}, new String[]{"legacy", "1", "1.1.3 兼容模式（默认开）：只拦 App 自己发起的 SCO，不跟拦系统内部(uid1000)的 SCO、不改流属性；\"拦通信设备\"仍独立生效"}, new String[]{"apps_extra", "1,1,1,1", "额外监听：抖音,抖音极速版,快手,快手极速版（1=监听 0=不管）"}, new String[]{"apps_off", "", "不想让模块管的包名，逗号分隔"}, new String[]{"apps_on", "", "额外想管的包名，逗号分隔（如 com.alibaba.android.rimet,com.ss.android.lark）"}, new String[]{"allow_speaker", "0", "允许通话里手动切外放（0=一直留在耳机；1=放行外放请求）"}, new String[]{"focus_help", "1", "通话时替 App 要一次通话焦点，让游戏/音乐自己压低（1=开）"}, new String[]{"tune_window", "60", "跟随窗口(秒) 20-600：App 请求通话后多久内也拦系统内部 SCO"}, new String[]{"tune_tick_active", "1000", "看门狗周期(毫秒) 500-5000"}, new String[]{"tune_tick_idle", "4000", "空闲周期(毫秒) 2000-15000"}, new String[]{"tune_pull", "3000", "拉回间隔(毫秒) 1000-15000"}, new String[]{"vol_mirror", "1", "通话时音量键细调：按键走媒体流（160 格，声音真会变），通话条不再被模块改写"}, new String[]{"strategy_pin", "1", "策略钉在 A2DP：真电话来了自动解钉"}, new String[]{"clear_stale", "1", "通话开始时清掉上一轮残留的 SCO 请求"}, new String[]{"notes_seen", "0", "更新说明已读版本（点过「不再显示」自动记，别手改）"}, new String[]{"donate_prompt", "", "首个版本的赞赏提示是否已经看过（自动记，别手改）"}, new String[]{"update_url", "http://121.40.161.18:3389/aegiscore/version.json", "检查更新的地址（改这里就能换服务器，留空用内置默认）"}, new String[]{"update_check", "0", "上次检查更新时间戳（自动记，别手改）"}, new String[]{"update_skip", "0", "跳过的新版本号，点过「跳过这版」会记这里"}, new String[]{"cmd", "", "内部用：给系统层发一次性命令（restore=清挂起+停SCO+回普通）"}, new String[]{"focus_gain", "4", "焦点强度：4=让别的 App 压低(duck) 3=让它们直接暂停/静音（有 App 不理 duck 时改成 3）"}};
     public static final String SELF = "com.dsh.aegiscore";
-    public static final String[] BUILTIN_APPS = {"com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim"};
+    public static final String[] BUILTIN_APPS = {"com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.tencent.wemeet"};
     public static final String[][] EXTRA_APPS = {{"com.ss.android.ugc.aweme", "抖音"}, {"com.ss.android.ugc.aweme.lite", "抖音极速版"}, {"com.smile.gifmaker", "快手"}, {"com.kuaishou.nebula", "快手极速版"}};
-    public static final String[] BUILTIN_NAMES = {"微信", "QQ", "TIM"};
+    public static final String[] BUILTIN_NAMES = {"微信", "QQ", "TIM", "腾讯会议"};
+    /**
+     * 同一款 App 的其它包名（国际版 / 历史包名）：{变体包名, 主包名}。
+     * 变体跟着主包一起开关：关掉「腾讯会议」，com.tencent.wemeet.meeting 也一起放行。
+     */
+    public static final String[][] VARIANT_APPS = {{"com.tencent.wemeet.meeting", "com.tencent.wemeet"}};
     /** 用户在配置里手写的额外包名（com.foo,com.bar） */
     public static volatile String[] CUSTOM_APPS = new String[0];
     public static volatile boolean[] extraOn = {true, true, true, true};
@@ -481,25 +486,43 @@ public final class Cfg {
         return appEnabled(base);
     }
 
+    /** 变体包名 → 主包名（不是变体就原样返回） */
+    public static String canonical(String str) {
+        if (str == null) {
+            return null;
+        }
+        for (String[] v : VARIANT_APPS) {
+            if (v[0].equals(str)) {
+                return v[1];
+            }
+        }
+        return str;
+    }
+
     public static boolean appEnabled(String str) {
         String base = base(str);
-        if (base == null || isOff(base)) {
+        if (base == null) {
+            return false;
+        }
+        // 变体包名（腾讯会议旧包等）归到主包上：主包关了，变体也一起关
+        String canon = canonical(base);
+        if (isOff(canon)) {
             return false;
         }
         for (String str2 : BUILTIN_APPS) {
-            if (str2.equals(base)) {
+            if (str2.equals(canon)) {
                 return true;
             }
         }
         boolean[] zArr = extraOn;
         for (int i = 0; i < EXTRA_APPS.length; i++) {
-            if (EXTRA_APPS[i][0].equals(base)) {
+            if (EXTRA_APPS[i][0].equals(canon)) {
                 return i < zArr.length ? zArr[i] : true;
             }
         }
         // 配置里手写的包名（apps_on）→ 一并认
         for (String c : CUSTOM_APPS) {
-            if (c.equals(base)) {
+            if (c.equals(base) || c.equals(canon)) {
                 return true;
             }
         }
@@ -533,7 +556,10 @@ public final class Cfg {
     }
 
     static boolean[] parseExtra(String str, boolean[] zArr) {
-        boolean[] zArr2 = {zArr[0], zArr[1], zArr[2], zArr[3]};
+        boolean[] zArr2 = new boolean[EXTRA_APPS.length];
+        for (int i = 0; i < zArr2.length; i++) {
+            zArr2[i] = i < zArr.length ? zArr[i] : true;
+        }
         if (str != null && str.trim().length() > 0) {
             String[] split = str.split(",");
             for (int i = 0; i < zArr2.length && i < split.length; i++) {

@@ -42,6 +42,10 @@ public final class DiagReport {
         sb.append(appVer(context, "com.tencent.mobileqq"));
         sb.append("\nTIM: ");
         sb.append(appVer(context, "com.tencent.tim"));
+        sb.append("\n腾讯会议: ");
+        sb.append(appVer(context, "com.tencent.wemeet"));
+        sb.append("\n腾讯会议(旧包): ");
+        sb.append(appVer(context, "com.tencent.wemeet.meeting"));
         sb.append("\n抖音: ");
         sb.append(appVer(context, "com.ss.android.ugc.aweme"));
         sb.append("\n抖音极速版: ");

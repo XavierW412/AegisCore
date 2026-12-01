@@ -282,6 +282,11 @@ public final class SetupRunner {
                 return Cfg.BUILTIN_NAMES[i];
             }
         }
+        // 变体包名（腾讯会议旧包等）用主包的名字
+        String canon = Cfg.canonical(str);
+        if (canon != null && !canon.equals(str)) {
+            return labelOf(canon);
+        }
         for (int i2 = 0; i2 < Cfg.EXTRA_APPS.length; i2++) {
             if (Cfg.EXTRA_APPS[i2][0].equals(str)) {
                 return Cfg.EXTRA_APPS[i2][1];

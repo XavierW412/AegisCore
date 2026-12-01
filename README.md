@@ -1,6 +1,6 @@
 # AegisCore（护航音轨）
 
-让微信 / QQ 语音、视频通话时**不把蓝牙耳机切成通话模式**（HFP/SCO），耳机继续留在高清媒体路（A2DP / LHDC / LDAC），收音走**机身麦克风**——就是「游戏里开麦、耳机里还是立体声」的效果。
+让微信 / QQ / 腾讯会议 语音、视频通话时**不把蓝牙耳机切成通话模式**（HFP/SCO），耳机继续留在高清媒体路（A2DP / LHDC / LDAC），收音走**机身麦克风**——就是「游戏里开麦、耳机里还是立体声」的效果。
 
 一个 LSPosed / Xposed 模块，主要在**系统层**拦截音频路由切换；App 层钩子作为可选补充。
 
@@ -16,7 +16,7 @@
 | 系统层 | 系统框架（`android`） | 拦 App 把整机切进通话模式（`setMode(MODE_IN_COMMUNICATION)`）、拦 `startBluetoothSco` / `setBluetoothScoOn`、拦 `setCommunicationDevice` / `setCommunicationRouteForClient` 把蓝牙钉成通话设备、看门狗把被顶回来的通话模式拉回普通 |
 | App 层 | 对应 App（可选） | 录音音源改机身麦、播放用途改媒体、设备表藏掉经典 SCO |
 
-微信 / QQ 的语音引擎走 native，App 层那三项对它们本来就不起作用；勾了只多一分被环境检测的面。**默认只推荐勾「系统框架」+「AegisCore」自己**。
+微信 / QQ / 腾讯会议 的语音引擎走 native，App 层那三项对它们本来就不起作用；勾了只多一分被环境检测的面。**默认只推荐勾「系统框架」+「AegisCore」自己**。
 
 ## 主要特性
 

@@ -927,7 +927,7 @@ public class SelfTestActivity extends Activity {
         horizontalScrollView.addView(linearLayout);
         this.mChips.clear();
         this.mChipTokens.clear();
-        String[][] strArr = {{"", "全部"}, {"系统", "系统层"}, {Cfg.BUILTIN_APPS[0], Cfg.BUILTIN_NAMES[0]}, {Cfg.BUILTIN_APPS[1], Cfg.BUILTIN_NAMES[1]}, {Cfg.EXTRA_APPS[0][0], Cfg.EXTRA_APPS[0][1]}, {Cfg.EXTRA_APPS[2][0], Cfg.EXTRA_APPS[2][1]}, {Cfg.SELF, "本机"}};
+        String[][] strArr = {{"", "全部"}, {"系统", "系统层"}, {Cfg.BUILTIN_APPS[0], Cfg.BUILTIN_NAMES[0]}, {Cfg.BUILTIN_APPS[1], Cfg.BUILTIN_NAMES[1]}, {Cfg.BUILTIN_APPS[3], Cfg.BUILTIN_NAMES[3]}, {Cfg.EXTRA_APPS[0][0], Cfg.EXTRA_APPS[0][1]}, {Cfg.EXTRA_APPS[2][0], Cfg.EXTRA_APPS[2][1]}, {Cfg.SELF, "本机"}};
         for (String[] strArr2 : strArr) {
             TextView textView = new TextView(this);
             textView.setText(strArr2[1]);
@@ -1154,7 +1154,7 @@ public class SelfTestActivity extends Activity {
         textView2.setTextSize(12.0f);
         textView2.setTextColor(C_TEXT);
         textView2.setLineSpacing(f2, 1.0f);
-        textView2.setText("1. 状态页把「通话时保持高清」打开\n2. LSPosed 作用域只勾「系统框架」一项；本 App 和微信 / QQ / 抖音 / 快手都不用勾\n3. 换版本后用「工具 → 重启系统框架」生效\n4. 第一通还是糊：看状态页「系统层」是不是「已接管」，不是就重启系统框架\n5. 想管抖音、快手这类：工具 → 精细设置 → 监听的应用里打开\n6. 支持 LE Audio（LC3）的耳机本来就是双向高清，模块不动它，只拦经典蓝牙的 HFP/SCO 窄带");
+        textView2.setText("1. 状态页把「通话时保持高清」打开\n2. LSPosed 作用域只勾「系统框架」一项；本 App 和微信 / QQ / 腾讯会议 / 抖音 / 快手都不用勾\n3. 换版本后用「工具 → 重启系统框架」生效\n4. 第一通还是糊：看状态页「系统层」是不是「已接管」，不是就重启系统框架\n5. 想管抖音、快手这类：工具 → 精细设置 → 监听的应用里打开\n6. 腾讯会议（com.tencent.wemeet）默认已监听；不想管就在「精细设置 → 监听的应用」里关掉\n7. 支持 LE Audio（LC3）的耳机本来就是双向高清，模块不动它，只拦经典蓝牙的 HFP/SCO 窄带");
         card2.addView(textView2);
         LinearLayout card3 = card(column, "权限与诊断", f);
         card3.addView(row("授予「所有文件访问」", "日志和报告要写到 Download/AegisCore", f, new View.OnClickListener() {
@@ -1796,8 +1796,8 @@ public class SelfTestActivity extends Activity {
 
     private String versions() {
         StringBuilder sb = new StringBuilder();
-        String[] strArr = {"com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.ss.android.ugc.aweme", "com.ss.android.ugc.aweme.lite", "com.smile.gifmaker", "com.kuaishou.nebula"};
-        String[] strArr2 = {"微信", "QQ", "TIM", "抖音", "抖音极速", "快手", "快手极速"};
+        String[] strArr = {"com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.tencent.wemeet", "com.tencent.wemeet.meeting", "com.ss.android.ugc.aweme", "com.ss.android.ugc.aweme.lite", "com.smile.gifmaker", "com.kuaishou.nebula"};
+        String[] strArr2 = {"微信", "QQ", "TIM", "腾讯会议", "腾讯会议(旧包)", "抖音", "抖音极速", "快手", "快手极速"};
         for (int i = 0; i < strArr.length; i++) {
             try {
                 PackageInfo packageInfo = getPackageManager().getPackageInfo(strArr[i], 0);
@@ -1954,13 +1954,14 @@ public class SelfTestActivity extends Activity {
         sb.append("  （微信/QQ 不在作用域里、由系统层代管，这里看不到它们的进程是正常的）\n");
         sb.append("\n监听的应用：\n  ");
         // 七个应用全都列出来，开/关一目了然——「关」就是连系统层一起放行，不是只关 App 层
+        // （应用个数随 BUILTIN_APPS / EXTRA_APPS 变，别写死）
         StringBuilder sbApps = new StringBuilder();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < Cfg.BUILTIN_APPS.length; i++) {
             sbApps.append(Cfg.BUILTIN_NAMES[i]);
             sbApps.append(Cfg.appEnabled(Cfg.BUILTIN_APPS[i]) ? " 开" : " 关");
             sbApps.append("　");
         }
-        for (int i2 = 0; i2 < 4; i2++) {
+        for (int i2 = 0; i2 < Cfg.EXTRA_APPS.length; i2++) {
             sbApps.append(Cfg.EXTRA_APPS[i2][1]);
             sbApps.append(Cfg.appEnabled(Cfg.EXTRA_APPS[i2][0]) ? " 开" : " 关");
             sbApps.append("　");
@@ -2709,12 +2710,12 @@ public class SelfTestActivity extends Activity {
         }
         zArr[8] = Cfg.flagOf(readConfForApp, "legacy", true);
         final boolean[] logOn = {Cfg.flagOf(readConfForApp, "verbose", true)};
-        final boolean[] builtinOn = new boolean[3];
-        for (int i2 = 0; i2 < 3; i2++) {
+        final boolean[] builtinOn = new boolean[Cfg.BUILTIN_APPS.length];
+        for (int i2 = 0; i2 < Cfg.BUILTIN_APPS.length; i2++) {
             builtinOn[i2] = !Cfg.isOff(Cfg.BUILTIN_APPS[i2]);
         }
-        final boolean[] extraOn = new boolean[4];
-        for (int i3 = 0; i3 < 4; i3++) {
+        final boolean[] extraOn = new boolean[Cfg.EXTRA_APPS.length];
+        for (int i3 = 0; i3 < Cfg.EXTRA_APPS.length; i3++) {
             extraOn[i3] = Cfg.appEnabled(Cfg.EXTRA_APPS[i3][0]);
         }
         final boolean[] gmTouched = {false};
@@ -2747,7 +2748,7 @@ public class SelfTestActivity extends Activity {
         });
         sheet.body.addView(settingRow(f, "实时日志（关掉只记关键行）", logSwitch), new LinearLayout.LayoutParams(-1, (int) (44.0f * f)));
         sheet.body.addView(sectionLabel(f, "监听的应用"));
-        for (int i5 = 0; i5 < 3; i5++) {
+        for (int i5 = 0; i5 < Cfg.BUILTIN_APPS.length; i5++) {
             final int idx2 = i5;
             final PillSwitch pillSwitch2 = new PillSwitch(this);
             pillSwitch2.setChecked(builtinOn[i5], false);
@@ -2759,7 +2760,7 @@ public class SelfTestActivity extends Activity {
             });
             sheet.body.addView(settingRow(f, Cfg.BUILTIN_NAMES[i5] + "（" + Cfg.BUILTIN_APPS[i5] + "）", pillSwitch2), new LinearLayout.LayoutParams(-1, (int) (44.0f * f)));
         }
-        for (int i6 = 0; i6 < 4; i6++) {
+        for (int i6 = 0; i6 < Cfg.EXTRA_APPS.length; i6++) {
             final int idx3 = i6;
             final PillSwitch pillSwitch3 = new PillSwitch(this);
             pillSwitch3.setChecked(extraOn[i6], false);
@@ -2801,7 +2802,7 @@ public class SelfTestActivity extends Activity {
                 }
                 hashMap.put("verbose", logOn[0] ? "1" : "0");
                 StringBuilder sb = new StringBuilder();
-                for (int i9 = 0; i9 < 4; i9++) {
+                for (int i9 = 0; i9 < extraOn.length; i9++) {
                     if (i9 > 0) {
                         sb.append(',');
                     }
@@ -2809,7 +2810,7 @@ public class SelfTestActivity extends Activity {
                 }
                 hashMap.put("apps_extra", sb.toString());
                 StringBuilder sb2 = new StringBuilder();
-                for (int i10 = 0; i10 < 3; i10++) {
+                for (int i10 = 0; i10 < builtinOn.length; i10++) {
                     if (!builtinOn[i10]) {
                         if (sb2.length() > 0) {
                             sb2.append(',');

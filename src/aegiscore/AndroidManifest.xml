@@ -14,6 +14,8 @@
         <package android:name="com.tencent.mm"/>
         <package android:name="com.tencent.mobileqq"/>
         <package android:name="com.tencent.tim"/>
+        <package android:name="com.tencent.wemeet"/>
+        <package android:name="com.tencent.wemeet.meeting"/>
         <package android:name="com.ss.android.ugc.aweme"/>
         <package android:name="com.ss.android.ugc.aweme.lite"/>
         <package android:name="com.smile.gifmaker"/>
@@ -67,7 +69,7 @@
             android:value="true"/>
         <meta-data
             android:name="xposeddescription"
-            android:value="拦下微信/QQ/抖音/快手的通话音频切换，媒体留在蓝牙高清（系统层为主，App 层辅助）"/>
+            android:value="拦下微信/QQ/腾讯会议/抖音/快手的通话音频切换，媒体留在蓝牙高清（系统层为主，App 层辅助）"/>
         <meta-data
             android:name="xposedscope"
             android:resource="@array/xposed_scope"/>

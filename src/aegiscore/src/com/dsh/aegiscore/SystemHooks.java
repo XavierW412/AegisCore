@@ -1527,6 +1527,9 @@ public final class SystemHooks {
         for (String[] e : Cfg.EXTRA_APPS) {
             all.add(e[0]);
         }
+        for (String[] v : Cfg.VARIANT_APPS) {
+            all.add(v[0]);
+        }
         for (String c : Cfg.CUSTOM_APPS) {
             all.add(c);
         }

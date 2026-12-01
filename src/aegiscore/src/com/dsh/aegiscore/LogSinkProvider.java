@@ -143,6 +143,12 @@ public class LogSinkProvider extends ContentProvider {
                 return true;
             }
         }
+        // 变体包名（腾讯会议旧包等）跟主包一视同仁
+        for (String[] v : Cfg.VARIANT_APPS) {
+            if (v[0].equals(base)) {
+                return true;
+            }
+        }
         return false;
     }
 }

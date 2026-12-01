@@ -14,7 +14,7 @@ import java.util.Date;
 import java.util.Locale;
 
 public class HookMain implements IXposedHookLoadPackage {
-    static final String[] PKGS = {"com.dsh.aegiscore", "com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.ss.android.ugc.aweme", "com.ss.android.ugc.aweme.lite", "com.smile.gifmaker", "com.kuaishou.nebula"};
+    static final String[] PKGS = {"com.dsh.aegiscore", "com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.tencent.wemeet", "com.tencent.wemeet.meeting", "com.ss.android.ugc.aweme", "com.ss.android.ugc.aweme.lite", "com.smile.gifmaker", "com.kuaishou.nebula"};
 
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam loadPackageParam) {
         if ("android".equals(loadPackageParam.packageName)) {
