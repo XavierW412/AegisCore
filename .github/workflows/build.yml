@@ -1,0 +1,88 @@
+name: build-apk
+
+# 出包流水线：编译只在 GitHub 的 runner 上跑，本机不需要装任何工具链。
+# 产物：src/aegiscore/build/AegisCore-signed.apk（可安装的 LSPosed 模块 APK）
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 装 Android SDK 组件
+        run: |
+          set -e
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-35" "platforms;android-30" "build-tools;34.0.0" "platform-tools"
+
+      - name: 摆成 tools/env.sh 期望的目录结构
+        env:
+          ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+        run: |
+          set -e
+          mkdir -p "$ANDROID_SDK_ROOT"
+          # 把官方 SDK 的东西链进我们自建的 SDK 根目录
+          for d in platforms build-tools platform-tools cmdline-tools tools licenses; do
+            [ -e "$ANDROID_HOME/$d" ] && ln -sfn "$ANDROID_HOME/$d" "$ANDROID_SDK_ROOT/$d"
+          done
+          bash tools/ci/setup-sdk-layout.sh
+
+      - name: 编译 Xposed API 桩
+        env:
+          ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+        run: bash tools/xposed-stub/build.sh
+
+      - name: 准备签名密钥
+        env:
+          ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+          AEGIS_KEYSTORE_B64: ${{ secrets.AEGIS_KEYSTORE_B64 }}
+        run: |
+          set -e
+          KS=src/aegiscore/aegis.keystore
+          if [ -n "$AEGIS_KEYSTORE_B64" ]; then
+            echo "$AEGIS_KEYSTORE_B64" | base64 -d > "$KS"
+            echo "[sign] 用仓库 secret 里的密钥（口令固定为 android / alias aegis）"
+          else
+            echo "[sign][warn] 没配 secret AEGIS_KEYSTORE_B64，临时生成一把（下次装不覆盖）"
+            keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias aegis \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=AegisCore CI, O=Local"
+          fi
+
+      - name: 编译并签名 APK
+        env:
+          ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+        run: bash src/aegiscore/build.sh
+
+      - name: 上传 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AegisCore-apk
+          path: src/aegiscore/build/AegisCore-signed.apk
+          if-no-files-found: error
+
+      - name: 发 Release（仅打 tag 时）
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: src/aegiscore/build/AegisCore-signed.apk
+          generate_release_notes: true
