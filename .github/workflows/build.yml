@@ -32,8 +32,19 @@ jobs:
       - name: 装 Android SDK 组件
         run: |
           set -e
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-35" "platforms;android-30" "build-tools;34.0.0" "platform-tools"
+          SDKM=""
+          for c in "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+                   "$ANDROID_HOME/cmdline-tools/bin/sdkmanager" \
+                   "$ANDROID_HOME/tools/bin/sdkmanager"; do
+            [ -x "$c" ] && SDKM="$c" && break
+          done
+          if [ -z "$SDKM" ]; then
+            echo "找不到 sdkmanager，ANDROID_HOME=$ANDROID_HOME" >&2
+            ls -la "$ANDROID_HOME" >&2 || true
+            exit 1
+          fi
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-35" "platforms;android-30" "build-tools;34.0.0" "platform-tools"
 
       - name: 摆成 tools/env.sh 期望的目录结构
         env:
