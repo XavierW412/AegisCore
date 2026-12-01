@@ -34,4 +34,11 @@ echo "[stub] jar"
 rm -f "$STUB/xposed-stub.jar"
 jar cf "$STUB/xposed-stub.jar" -C "$OUT/classes" .
 ls -l "$STUB/xposed-stub.jar"
+
+# tools/env.sh 里 API="$SDK/xposed-stub.jar"，顺手放一份到 SDK 根目录
+if mkdir -p "$SDK" 2>/dev/null && cp -f "$STUB/xposed-stub.jar" "$SDK/xposed-stub.jar" 2>/dev/null; then
+  echo "[stub] 已复制到 $SDK/xposed-stub.jar（env.sh 找的就是它）"
+else
+  echo "[stub][warn] 没能写进 $SDK/xposed-stub.jar，编译模块时记得设 API=$STUB/xposed-stub.jar"
+fi
 echo "[stub] OK -> $STUB/xposed-stub.jar"
